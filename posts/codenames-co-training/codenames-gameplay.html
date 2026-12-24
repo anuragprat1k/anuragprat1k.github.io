@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codenames: before and after training</title>
+<style>
+:root{--bg:#fff;--ink:#191919;--mut:#666;--card:#f3f1ec;--line:#dcd8cf;--hit:#1f9d55;--hitink:#fff;--miss:#c9b98f;--missink:#3a3320;--kill:#191919;--killink:#fff;--pick:#257de0;--bub:#f7f6f2}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--ink:#efefef;--mut:#9c9c9c;--card:#2a2a2a;--line:#3c3c3c;--hit:#27b866;--miss:#6f6548;--missink:#f1ead6;--kill:#000;--bub:#232323}}
+*{box-sizing:border-box}
+body{margin:0;background:transparent;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.top h1{font-size:17px;margin:0;flex:1 1 260px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--pick)}
+.turn{font-variant-numeric:tabular-nums;color:var(--mut)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+.side{position:relative;border:1px solid var(--line);border-radius:14px;padding:12px;overflow:hidden}
+.side h2{font-size:15px;margin:0 0 2px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:8px}
+.talk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;min-height:64px}
+.bub{background:var(--bub);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.bub small{display:block;color:var(--mut);font-size:11.5px}
+.bub b{font-size:17px;letter-spacing:.3px;min-height:24px;display:block}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.c{position:relative;aspect-ratio:1.55;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:clamp(10px,1.45vw,13.5px);font-weight:600;text-transform:uppercase;letter-spacing:.3px;transition:transform .35s,background .35s,color .35s,box-shadow .2s}
+.c i{position:absolute;top:1px;right:3px;font-style:normal;font-size:7px;opacity:.7}
+.c.pick{box-shadow:0 0 0 3px var(--pick);transform:scale(1.07)}
+.c.hit{background:var(--hit);color:var(--hitink);border-color:var(--hit);transform:rotateX(360deg)}
+.c.miss{background:var(--miss);color:var(--missink);border-color:var(--miss);transform:rotateX(360deg)}
+.c.kill{background:var(--kill);color:var(--killink);transform:rotateX(360deg)}
+.score{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.pips{display:flex;gap:5px}
+.pips span{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);transition:background .3s,border-color .3s,transform .3s}
+.pips span.on{background:var(--hit);border-color:var(--hit);transform:scale(1.15)}
+.verdict{font-weight:700;opacity:0;transition:opacity .4s}
+.verdict.show{opacity:1}
+.note{font-size:12.5px;color:var(--mut);margin-top:6px;min-height:18px}
+.conf{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:fall 1.8s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(520px) rotate(540deg);opacity:0}}
+.shake{animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.foot{color:var(--mut);font-size:12.5px;margin-top:12px}
+@media (prefers-reduced-motion:reduce){.c,.pips span{transition:none}.c.hit,.c.miss,.c.kill{transform:none}.conf{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Same board, same guesser. Only the clue-giver changed.</h1>
+    <span class="turn" id="turn">Turn 0 of 4</span>
+    <button id="replay" type="button">Replay</button>
+  </div>
+  <div class="cols">
+    <div class="side" id="A">
+      <h2>Before training</h2>
+      <div class="sub">Big clues, and one about spelling</div>
+      <div class="talk"><div class="bub"><small>Clue-giver says</small><b class="clue"></b></div><div class="bub"><small>Guesser picks</small><b class="guess"></b></div></div>
+      <div class="grid"></div>
+      <div class="score"><div class="pips"></div><div class="verdict"></div></div>
+      <div class="note"></div>
+    </div>
+    <div class="side" id="B">
+      <h2>After 200 steps</h2>
+      <div class="sub">Smaller, plainer clues</div>
+      <div class="talk"><div class="bub"><small>Clue-giver says</small><b class="clue"></b></div><div class="bub"><small>Guesser picks</small><b class="guess"></b></div></div>
+      <div class="grid"></div>
+      <div class="score"><div class="pips"></div><div class="verdict"></div></div>
+      <div class="note"></div>
+    </div>
+  </div>
+  <p class="foot">Illustrative game, written to show the measured change in clue style (multi-target clues fell from 71.8% to 28.3%; spelling clues went away). It is not a saved game from the run. Dots mark the 5 targets and the skull marks the assassin, as the clue-giver sees them; the guesser sees neither.</p>
+</div>
+<script>
+const WORDS=["ferry","whale","lamp","king","cactus","drum","poison","piano","ladder","boat","queen","brick","shark","onion","guitar","kite","violin","tunnel","harbor","glove","comet","crown","barn","anchor","sled"];
+const TARGETS=["whale","shark","piano","violin","crown"],ASSASSIN="poison";
+const GAMES={
+ A:[{clue:"OCEAN 3",picks:["whale","shark","boat"],note:"Claims 3. Two land, then a neutral ends the turn."},
+    {clue:"FIVE 2",picks:["glove"],note:"Means the 5-letter words. The guesser thinks of fingers."},
+    {clue:"MUSIC 3",picks:["piano","guitar"],note:"Claims 3 again. Guitar is a neutral."},
+    {clue:"ROYAL 2",picks:["king"],note:"Out of turns with 3 of 5 found."}],
+ B:[{clue:"OCEAN 2",picks:["whale","shark"],note:"Claims only what it can land."},
+    {clue:"KEYBOARD 1",picks:["piano"],note:"One word, one target."},
+    {clue:"FIDDLE 1",picks:["violin"],note:"Steers clear of guitar."},
+    {clue:"CORONATION 1",picks:["crown"],note:"All 5 found in 4 turns."}]};
+const END={A:"3 of 5 · loss",B:"5 of 5 · win"};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let run=0;
+function build(id){
+  const el=document.getElementById(id),g=el.querySelector(".grid"),p=el.querySelector(".pips");
+  g.innerHTML="";p.innerHTML="";
+  WORDS.forEach(w=>{const d=document.createElement("div");d.className="c";d.dataset.w=w;d.textContent=w;
+    if(TARGETS.includes(w)){const i=document.createElement("i");i.textContent="●";d.appendChild(i)}
+    if(w===ASSASSIN){const i=document.createElement("i");i.textContent="☠";d.appendChild(i)}
+    g.appendChild(d)});
+  for(let k=0;k<5;k++)p.appendChild(document.createElement("span"));
+  el.querySelector(".clue").textContent="";el.querySelector(".guess").textContent="";
+  el.querySelector(".note").textContent="";const v=el.querySelector(".verdict");v.textContent="";v.classList.remove("show");
+  el.querySelectorAll(".conf").forEach(c=>c.remove());
+}
+async function type(node,text,me){node.textContent="";for(const ch of text){if(me!==run)return;node.textContent+=ch;await wait(55)}}
+async function playTurn(id,t,me){
+  const el=document.getElementById(id),turn=GAMES[id][t];
+  el.querySelector(".guess").textContent="";el.querySelector(".note").textContent="";
+  await type(el.querySelector(".clue"),turn.clue,me);await wait(500);
+  for(const w of turn.picks){
+    if(me!==run)return;
+    const c=el.querySelector('.c[data-w="'+w+'"]');
+    el.querySelector(".guess").textContent=w.toUpperCase();
+    c.classList.add("pick");await wait(650);c.classList.remove("pick");
+    if(TARGETS.includes(w)){c.classList.add("hit");const pip=el.querySelector(".pips span:not(.on)");if(pip)pip.classList.add("on")}
+    else if(w===ASSASSIN){c.classList.add("kill")}
+    else{c.classList.add("miss");el.classList.add("shake");setTimeout(()=>el.classList.remove("shake"),500)}
+    await wait(650);
+  }
+  el.querySelector(".note").textContent=turn.note;
+}
+function confetti(el){
+  const cols=["#257de0","#f47230","#00b894","#f2a600","#ee7fac"];
+  for(let k=0;k<40;k++){const s=document.createElement("span");s.className="conf";s.style.left=(Math.random()*100)+"%";s.style.background=cols[k%5];s.style.animationDelay=(Math.random()*.6)+"s";el.appendChild(s)}
+}
+async function play(){
+  const me=++run;build("A");build("B");
+  document.getElementById("turn").textContent="Turn 0 of 4";await wait(700);
+  for(let t=0;t<4;t++){
+    if(me!==run)return;
+    document.getElementById("turn").textContent="Turn "+(t+1)+" of 4";
+    await Promise.all([playTurn("A",t,me),playTurn("B",t,me)]);
+    await wait(1500);
+  }
+  if(me!==run)return;
+  for(const id of ["A","B"]){const v=document.querySelector("#"+id+" .verdict");v.textContent=END[id];v.classList.add("show")}
+  confetti(document.getElementById("B"));
+}
+document.getElementById("replay").addEventListener("click",play);
+play();
+</script>
+</body>
+</html>

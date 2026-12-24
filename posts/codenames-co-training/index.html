@@ -1,0 +1,39 @@
+<!doctype html><html lang=en-us><head><script>(function(){try{var e=localStorage.getItem("theme");(e==="light"||e==="dark")&&document.documentElement.setAttribute("data-theme",e)}catch{}})()</script><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Does Co-Training Make a Private Language? · Anurag Pratik</title><meta name=description content="A one-seed null from training a Codenames clue-giver and guesser together with GRPO"><link rel=canonical href=https://anuragprat1k.github.io/posts/codenames-co-training/><link rel=stylesheet href=/css/bundle.min.css><link rel=stylesheet href=https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css integrity=sha384-GvrOXuhMATgEsSwCs4smul74iXGOixntILdUW9XmUC6+HX0sLNAK3q71HotJqlAn crossorigin=anonymous><script defer src=https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js integrity=sha384-cpW21h6RZv/phavutF+AuVYrr+dA8xD9zs6FwLpaCct6O9ctzYFfFr4dgmgccOTx crossorigin=anonymous></script><script defer src=https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js integrity=sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05 crossorigin=anonymous onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:!0},{left:"$",right:"$",display:!1},{left:"\\[",right:"\\]",display:!0},{left:"\\(",right:"\\)",display:!1}],throwOnError:!1})'></script></head><body><div class=wrap><header class=site-header><nav><a class=site-title href=/>anurag pratik</a>
+<a href=/essays/>essays</a><a href=/talks/>talks</a>
+<button class=theme-toggle type=button aria-label="Toggle color theme">&#9789;</button></nav></header><main><article class=post><header class=post-header><h1>Does Co-Training Make a Private Language?</h1><div class=post-meta><time datetime=2026-12-24>December 24, 2026</time></div></header><div class=post-content><p>When two LLM agents are trained together with RL, do they get better
+at the task, or only at working with the partner they trained with? <a
+href="https://arxiv.org/abs/2608.12253">Yu et al. (2026)</a> find that a
+policy trained against one frozen partner can transfer poorly to unseen
+ones, though most of the gain transfers on their coding benchmark. I
+co-trained a Codenames clue-giver and guesser with GRPO and then swapped
+in an untrained guesser. The swap cost nothing: targets found were 85.5%
+with the trained guesser and 89.2% without it. One seed.</p>
+<p><img src="pairings.png"
+alt="Targets found and games won for the four pairings at step 200." /></p>
+<p>Read targets, not wins: two untrained evaluations on the same 100
+boards gave 32% and 38%.</p>
+<p><strong>Training the guesser gave no gain, and possibly a
+loss.</strong> With the same trained clue-giver, the trained guesser won
+48% against 60.5% for the untrained one, and landed both words of a
+two-word clue 53.2% of the time against 65.9%. My logbook has returns of
+0.93 and 0.94 for these two rows, no deficit; the saved games, which the
+chart uses, give 0.90 and 0.95. The guesser's weights were lost in a
+storage purge, so I cannot re-evaluate.</p>
+<h2 id="the-clue-giver-learned-to-claim-less">The clue-giver learned to
+claim less</h2>
+<p>Clues claiming more than one target fell from 71.8% to 28.3%, even
+though the reward pays extra for several targets in one turn. My
+hypothesis is that the untrained model over-reaches, training removed
+that, and a smaller clue is as readable to an untrained guesser as to a
+trained one.</p>
+<p>The game below is hand-written to show that shift in style. It is not
+data from the run.</p>
+<iframe src="codenames-gameplay.html" title="Codenames before and after training" loading="lazy" style="width:100%;height:600px;border:0"></iframe>
+
+<p><small>Setup. Cooperative Codenames: 25 words, 5 targets, 1 assassin,
+4 turns. Inkling 2 Mini on Tinker, one LoRA adapter per role, GRPO with
+roles alternating and the partner frozen (<a
+href="https://arxiv.org/abs/2508.04652">Liu et al., 2025</a>). Reward
+per turn rises with targets found in that turn: 0.2, 0.3, 0.4, 0.5, 0.6.
+200 steps, learning rate 1e-4.</small></p>
+</div></article></main><footer class=site-footer><span class=links><a href="https://scholar.google.com/citations?user=C8M9ClcAAAAJ&amp;hl=en" target=_blank rel=noopener>googlescholar</a><a href=https://www.linkedin.com/in/anuragprateek/ target=_blank rel=noopener>linkedin</a></span></footer></div><script>(function(){var t,e=document.querySelector(".theme-toggle");if(!e)return;t=document.documentElement;function n(){var e=t.getAttribute("data-theme");return e?e:window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}function s(){var t=n();e.innerHTML=t==="dark"?"&#9788;":"&#9789;",e.setAttribute("aria-label",t==="dark"?"Switch to light mode":"Switch to dark mode")}e.addEventListener("click",function(){var e=n()==="dark"?"light":"dark";t.setAttribute("data-theme",e);try{localStorage.setItem("theme",e)}catch{}s()}),s()})()</script></body></html>
