@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>CISPO on Anurag Pratik</title><link>https://anuragprat1k.github.io/tags/cispo/</link><description>Recent content in CISPO on Anurag Pratik</description><generator>Hugo</generator><language>en-us</language><lastBuildDate>Thu, 24 Dec 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://anuragprat1k.github.io/tags/cispo/index.xml" rel="self" type="application/rss+xml"/><item><title>GRPO Variants Primer</title><link>https://anuragprat1k.github.io/posts/grpo-variants/</link><pubDate>Thu, 24 Dec 2026 00:00:00 +0000</pubDate><guid>https://anuragprat1k.github.io/posts/grpo-variants/</guid><description>&lt;p&gt;&lt;em&gt;GRPO and its variants, one change at a time, and when each is needed&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;Quick primer on what each GRPO variant does.&lt;/p&gt;
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>CISPO on Anurag Pratik</title><link>https://anuragprat1k.github.io/tags/cispo/</link><description>Recent content in CISPO on Anurag Pratik</description><generator>Hugo</generator><language>en-us</language><lastBuildDate>Thu, 24 Dec 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://anuragprat1k.github.io/tags/cispo/index.xml" rel="self" type="application/rss+xml"/><item><title>GRPO Variants Primer</title><link>https://anuragprat1k.github.io/posts/grpo-variants/</link><pubDate>Thu, 24 Dec 2026 00:00:00 +0000</pubDate><guid>https://anuragprat1k.github.io/posts/grpo-variants/</guid><description>&lt;p&gt;Quick primer on what each GRPO variant does.&lt;/p&gt;
 &lt;p&gt;Setup - for a prompt we sample G attempts y_i with rewards R_i.&lt;/p&gt;
 &lt;h2 id="grpo"&gt;GRPO&lt;/h2&gt;
 &lt;p&gt;$$
@@ -8,4 +7,14 @@ $$&lt;/p&gt;
 &lt;p&gt;$$
 \hat A_i = \frac{R_i - \bar R}{\sigma_R}, \qquad r_{i,t} = \frac{\pi_\theta(y_{i,t} \mid \cdot)}{\pi_{\text{old}}(y_{i,t} \mid \cdot)}
 $$&lt;/p&gt;
-&lt;p&gt;GRPO (&lt;a href="https://arxiv.org/abs/2402.03300"&gt;Shao et al., 2024&lt;/a&gt;) is the policy gradient with a group-mean baseline, plus four things:&lt;/p&gt;</description></item></channel></rss>
+&lt;p&gt;GRPO (&lt;a href="https://arxiv.org/abs/2402.03300"&gt;Shao et al., 2024&lt;/a&gt;) is the policy gradient with a group-mean baseline, plus four things:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;σ_R&lt;/strong&gt; inflates rare outcomes: a lone success out of eight gets Â = √7 ≈ 2.6.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;1/|y_i|&lt;/strong&gt; gives every attempt the same total weight, so a long failure is punished less per token. When attempts differ in length, the update climbs advantage per token, not expected reward, which favours short passes and long failures.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The ratio r&lt;/strong&gt; corrects for reuse, per token. It is a biased stand-in for the product over the trajectory, whose variance explodes with length.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The clip&lt;/strong&gt; zeroes a token’s gradient once its ratio passes the bound in the direction its advantage pushed.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id="dapo"&gt;DAPO&lt;/h2&gt;
+&lt;p&gt;$$
+J_{\text{DAPO}} = \textcolor{#d9480f}{\frac{1}{\sum_i |y_i|}}\sum_i \sum_t \min\big(r_{i,t}\hat A_i,\ \text{clip}(r_{i,t}, 1-\epsilon_{\text{low}}, 1+\textcolor{#d9480f}{\epsilon_{\text{high}}})\hat A_i\big)
+$$&lt;/p&gt;</description></item></channel></rss>
